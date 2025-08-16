@@ -3,7 +3,7 @@ langchain-community
 langchain-huggingface
 unstructured
 libmagic
-python-magic-bin
+python-magic
 faiss-cpu
 sentence-transformers
 python-dotenv
