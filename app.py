@@ -17,7 +17,7 @@ from langchain_groq import ChatGroq
 st.set_page_config(page_title="News Q&A (Groq + FAISS)", page_icon="🗞️", layout="wide")
 load_dotenv()  # loads GROQ_API_KEY from .env
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY") or st.secrets.get("GROQ_API_KEY", "")
 DEFAULT_MODEL = "llama-3.3-70b-versatile"  # Groq model
 TEMPERATURE = 0.0  # fixed since settings removed
 
