@@ -1,0 +1,3 @@
+# Adding .env to gitignore Keeps .env locally only — don’t commit it to GitHub.
+# This means anyone who downloads your project won’t get your api key.
+.env
