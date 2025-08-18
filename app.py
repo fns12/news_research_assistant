@@ -28,7 +28,7 @@ def load_urls(urls: List[str]):
     return loader.load()
 
 @st.cache_data(show_spinner=False)
-def split_docs(_docs, chunk_size=1000, chunk_overlap=200):
+def split_docs(_docs, chunk_size=1200, chunk_overlap=300):
     splitter = RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
     return splitter.split_documents(_docs)
 
@@ -53,8 +53,9 @@ def build_llm(api_key: str, model_name: str, temperature: float = 0.0):
 
 def make_qa_chain(vs, llm):
     prompt_template = """
-You are a precise assistant answering questions using ONLY the provided context.
-If the answer is not in the context, say you don't know.
+You are a helpful assistant. Use the provided context to answer the question as accurately as possible. 
+If the context does not fully answer it, say "The article does not mention this directly, but here's what it says: ..." 
+Do not make up facts beyond the context.
 
 Context:
 {context}
@@ -68,7 +69,7 @@ Answer (concise, factual):
         input_variables=["context", "question"],
         template=prompt_template.strip(),
     )
-    retriever = vs.as_retriever(search_kwargs={"k": 4})
+    retriever = vs.as_retriever(search_kwargs={"k": 8})
     chain = RetrievalQA.from_chain_type(
         llm=llm,
         retriever=retriever,
