@@ -17,7 +17,25 @@ from langchain_groq import ChatGroq
 st.set_page_config(page_title="News Q&A (Groq + FAISS)", page_icon="🗞️", layout="wide")
 load_dotenv()  # loads GROQ_API_KEY from .env
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY") or st.secrets.get("GROQ_API_KEY", "")
+# Try to get API key from different sources
+api_key = (
+    os.getenv("GROQ_API_KEY") or
+    st.secrets.get("GROQ_API_KEY", None)
+)
+
+# If no API key, ask user
+if not api_key:
+    api_key = st.text_input("🔑 Enter your GROQ API Key:", type="password")
+    if not api_key:
+        st.warning("Please enter your GROQ API key to continue.")
+        st.stop()
+
+# Assign to environment for libraries
+os.environ["GROQ_API_KEY"] = api_key
+
+# Example: show success
+st.success("✅ API key loaded! You can now run queries.")
+
 DEFAULT_MODEL = "llama-3.3-70b-versatile"  # Groq model
 TEMPERATURE = 0.0  # fixed since settings removed
 
@@ -142,7 +160,7 @@ if ask_clicked:
         st.warning("Please build the index first.")
     else:
         with st.spinner("Querying Groq and retrieving relevant chunks..."):
-            llm = build_llm(GROQ_API_KEY, DEFAULT_MODEL, TEMPERATURE)
+            llm = build_llm(api_key, DEFAULT_MODEL, TEMPERATURE)
 
             # Build QA chain if not already built
             qa = st.session_state.qa or make_qa_chain(st.session_state.vectorstore, llm)
