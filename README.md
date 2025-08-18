@@ -46,14 +46,28 @@ Simply paste a **URL**, and the assistant will extract the content, build a sear
 
 ## ⚙️ Installation & Running
 
-1. **Clone the repository**
+### 1. Get Your GROQ API Key
+
+* [Sign up on GROQ](https://groq.com/) to generate an API key.
+* You can provide the key in two ways:
+
+  * **Option A (recommended):** Create a `.env` file in the project root:
+
+    ```bash
+    echo "GROQ_API_KEY=your_api_key_here" > .env
+    ```
+  * **Option B:** Run the app and enter your API key in the text field when prompted.
+
+---
+
+### 2. Clone the Repository
 
 ```bash
 git clone https://github.com/fns12/news-research-assistant.git
 cd news-research-assistant
 ```
 
-2. **Create a virtual environment & activate it**
+### 3. Create & Activate a Virtual Environment
 
 ```bash
 python -m venv venv
@@ -61,26 +75,20 @@ venv\Scripts\activate    # Windows
 source venv/bin/activate # macOS/Linux
 ```
 
-3. **Install dependencies**
+### 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-4. **Set up your `.env` file**
-   Create a `.env` file in the root folder:
-
-```bash
-echo "GROQ_API_KEY=your_api_key_here" > .env
-```
-
-5. **Run the Streamlit app**
+### 5. Run the Streamlit App
 
 ```bash
 streamlit run main.py
 ```
 
 ---
+
 
 ## 📌 How It Works
 

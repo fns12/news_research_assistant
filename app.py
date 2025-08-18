@@ -17,25 +17,27 @@ from langchain_groq import ChatGroq
 st.set_page_config(page_title="News Q&A (Groq + FAISS)", page_icon="🗞️", layout="wide")
 load_dotenv()  # loads GROQ_API_KEY from .env
 
-# Try to get API key from different sources
-api_key = (
-    os.getenv("GROQ_API_KEY") or
-    st.secrets.get("GROQ_API_KEY", None)
-)
+# Initialize session state for api_key
+if "api_key" not in st.session_state:
+    st.session_state.api_key = None
 
-# If no API key, ask user
+# 1. Try environment (.env or Streamlit secrets)
+env_key = os.getenv("GROQ_API_KEY") or st.secrets.get("GROQ_API_KEY", None)
+
+# 2. If not in env/secrets, use session state
+if not st.session_state.api_key and not env_key:
+    st.session_state.api_key = st.text_input("🔑 Enter your GROQ API Key:", type="password")
+
+# Final key (env/secrets > session_state > None)
+api_key = env_key or st.session_state.api_key
+
 if not api_key:
-    api_key = st.text_input("🔑 Enter your GROQ API Key:", type="password")
-    if not api_key:
-        st.warning("Please enter your GROQ API key to continue.")
-        st.stop()
+    st.warning("Please provide a GROQ API key to continue.")
+    st.stop()
 
-# Assign to environment for libraries
+# Assign for downstream libs
 os.environ["GROQ_API_KEY"] = api_key
-
-# Example: show success
 st.success("✅ API key loaded! You can now run queries.")
-
 DEFAULT_MODEL = "llama-3.3-70b-versatile"  # Groq model
 TEMPERATURE = 0.0  # fixed since settings removed
 
