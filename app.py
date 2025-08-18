@@ -17,27 +17,7 @@ from langchain_groq import ChatGroq
 st.set_page_config(page_title="News Q&A (Groq + FAISS)", page_icon="🗞️", layout="wide")
 load_dotenv()  # loads GROQ_API_KEY from .env
 
-# Initialize session state for api_key
-if "api_key" not in st.session_state:
-    st.session_state.api_key = None
-
-# 1. Try environment (.env or Streamlit secrets)
-env_key = os.getenv("GROQ_API_KEY") or st.secrets.get("GROQ_API_KEY", None)
-
-# 2. If not in env/secrets, use session state
-if not st.session_state.api_key and not env_key:
-    st.session_state.api_key = st.text_input("🔑 Enter your GROQ API Key:", type="password")
-
-# Final key (env/secrets > session_state > None)
-api_key = env_key or st.session_state.api_key
-
-if not api_key:
-    st.warning("Please provide a GROQ API key to continue.")
-    st.stop()
-
-# Assign for downstream libs
-os.environ["GROQ_API_KEY"] = api_key
-st.success("✅ API key loaded! You can now run queries.")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY") or st.secrets.get("GROQ_API_KEY", "")
 DEFAULT_MODEL = "llama-3.3-70b-versatile"  # Groq model
 TEMPERATURE = 0.0  # fixed since settings removed
 
@@ -162,7 +142,7 @@ if ask_clicked:
         st.warning("Please build the index first.")
     else:
         with st.spinner("Querying Groq and retrieving relevant chunks..."):
-            llm = build_llm(api_key, DEFAULT_MODEL, TEMPERATURE)
+            llm = build_llm(GROQ_API_KEY, DEFAULT_MODEL, TEMPERATURE)
 
             # Build QA chain if not already built
             qa = st.session_state.qa or make_qa_chain(st.session_state.vectorstore, llm)
