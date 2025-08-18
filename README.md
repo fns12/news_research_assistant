@@ -3,6 +3,7 @@
 An AI-powered research tool built with **Streamlit**, **LangChain**, and **FAISS** to help analysts quickly process news articles, financial reports, and research documents.
 
 Simply paste a **URL**, and the assistant will extract the content, build a searchable knowledge base, and answer your questions using advanced **retrieval-augmented generation (RAG)**.
+![Streanlit UI Screenshot](assets/streamlit_ui.png)
 
 ---
 
@@ -13,7 +14,7 @@ Simply paste a **URL**, and the assistant will extract the content, build a sear
 * **Vector Search** – Stores embeddings in **FAISS** for fast similarity search.
 * **Embeddings** – Uses HuggingFace model `all-MiniLM-L6-v2` for semantic vectorization.
 * **AI-Powered Q\&A** – Queries are matched with relevant chunks and answered using **Groq LLM API**.
-* **Simple Streamlit UI** – Easy-to-use web app with sidebar for API key and settings.
+* **Simple Streamlit UI** – Easy-to-use web app.
 
 ---
 
@@ -36,7 +37,7 @@ Simply paste a **URL**, and the assistant will extract the content, build a sear
 │   ├── 1_text_loaders_splitters.ipynb   # Extracting and chunking text from URLs
 │   ├── 2_faiss_tutorial.ipynb           # FAISS basics & similarity search
 │   ├── 3_retrieval.ipynb                # Retrieval pipeline
-│── main.py                              # Streamlit app entry point
+│── app.py                              # Streamlit app entry point
 │── requirements.txt                     # Python dependencies
 │── README.md                            # Project documentation
 │── .env                                 # Stores GROQ_API_KEY (ignored in Git)
@@ -94,7 +95,7 @@ pip install -r requirements.txt
 ## 🚀 Run the Streamlit app
 
 ```bash
-streamlit run main.py
+streamlit run app.py
 ```
 
 ---
