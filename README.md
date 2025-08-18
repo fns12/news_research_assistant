@@ -44,30 +44,31 @@ Simply paste a **URL**, and the assistant will extract the content, build a sear
 
 ---
 
-## ⚙️ Installation & Running
+# ⚙️ Installation & Running
 
-### 1. Get Your GROQ API Key
+## 🔑 Setting up Groq API Key
 
-* [Sign up on GROQ](https://groq.com/) to generate an API key.
-* You can provide the key in two ways:
+For this project, you need a **Groq API key**.
 
-  * **Option A (recommended):** Create a `.env` file in the project root:
+1. Sign up at [Groq](https://console.groq.com/) and get your API key.
+2. Create a `.env` file in the root folder and add:
 
-    ```bash
-    echo "GROQ_API_KEY=your_api_key_here" > .env
-    ```
-  * **Option B:** Run the app and enter your API key in the text field when prompted.
+```bash
+echo "GROQ_API_KEY=your_api_key_here" > .env
+```
 
 ---
 
-### 2. Clone the Repository
+## 📦 Installation
+
+1. **Clone the repository**
 
 ```bash
 git clone https://github.com/fns12/news-research-assistant.git
 cd news-research-assistant
 ```
 
-### 3. Create & Activate a Virtual Environment
+2. **Create a virtual environment & activate it**
 
 ```bash
 python -m venv venv
@@ -75,13 +76,22 @@ venv\Scripts\activate    # Windows
 source venv/bin/activate # macOS/Linux
 ```
 
-### 4. Install Dependencies
+3. **Install dependencies**
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Run the Streamlit App
+> ⚠️ **Note:** For deployment purposes we included `magic` in requirements.
+> If you are running locally, install `magic-bin` instead:
+>
+> ```bash
+> pip install python-magic-bin
+> ```
+
+---
+
+## 🚀 Run the Streamlit app
 
 ```bash
 streamlit run main.py
@@ -89,6 +99,21 @@ streamlit run main.py
 
 ---
 
+## 🚀 Using the Live Demo
+
+You can try the deployed app here: **[Live Demo](https://news-research-assistant.streamlit.app/)**
+
+When running the demo, you need to provide your **GROQ API Key**:
+
+  1. Go to manage app,click the **three dots (⋮)** → **Settings** → **Secrets**.
+  2. Add your key in the following format:
+
+     ```
+     GROQ_API_KEY="your_api_key_here"
+     ```
+  3. Save and restart the app.
+
+---
 
 ## 📌 How It Works
 
