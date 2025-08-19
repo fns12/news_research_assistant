@@ -102,7 +102,7 @@ streamlit run app.py
 
 ## 🚀 Using the Live Demo
 
-You can try the deployed app here: **[Live Demo](https://news-research-assistant.streamlit.app/)**
+You can try the deployed app here: **[Live Demo](https://news-research-assistant12.streamlit.app/)**
 
 When running the demo, you need to provide your **GROQ API Key**:
 
