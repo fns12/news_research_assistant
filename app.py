@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 from langchain_community.document_loaders import UnstructuredURLLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings   # ✅ new import
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
 from langchain.chains import RetrievalQA
 from langchain.prompts import PromptTemplate
@@ -21,23 +21,26 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY") or st.secrets.get("GROQ_API_KEY", "")
 DEFAULT_MODEL = "llama-3.3-70b-versatile"  # Groq model
 TEMPERATURE = 0.0  # fixed since settings removed
 
+
 # ------------------------ HELPERS ------------------------
-@st.cache_data(show_spinner=False)
 def load_urls(urls: List[str]):
     loader = UnstructuredURLLoader(urls=urls)
     return loader.load()
 
-@st.cache_data(show_spinner=False)
 def split_docs(_docs, chunk_size=1200, chunk_overlap=300):
     splitter = RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
     return splitter.split_documents(_docs)
 
 @st.cache_resource(show_spinner=False)
 def get_embeddings():
-    return HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+    """Cache only the embedding model instance (safe to reuse)."""
+    return HuggingFaceEmbeddings(
+        model_name="sentence-transformers/paraphrase-MiniLM-L3-v2",
+        model_kwargs={"device": "cpu"}
+    )
 
-@st.cache_resource
 def make_vectorstore(_chunks):
+    """Always rebuild vectorstore when new chunks come in."""
     embeddings = get_embeddings()
     return FAISS.from_documents(_chunks, embeddings)
 
@@ -121,16 +124,26 @@ if build_clicked:
     else:
         with st.spinner("Loading URLs..."):
             docs = load_urls(urls)
+
         if not docs:
             st.error("No text could be loaded from the given URLs.")
         else:
             with st.spinner("Splitting into chunks..."):
                 chunks = split_docs(docs)
+
             with st.spinner("Building FAISS vector store..."):
                 vs = make_vectorstore(chunks)
+
+            with st.spinner("Creating QA chain..."):
+                llm = build_llm(GROQ_API_KEY, DEFAULT_MODEL, TEMPERATURE)
+                qa = make_qa_chain(vs, llm)  # 🚨 build fresh QA chain
+
+            # ✅ Always overwrite session state
             st.session_state.docs = docs
             st.session_state.chunks = chunks
             st.session_state.vectorstore = vs
+            st.session_state.qa = qa  
+
             st.success(f"Indexed {len(chunks)} chunks from {len(urls)} URL(s).")
 
 # Q&A section
@@ -154,19 +167,3 @@ if ask_clicked:
 
         st.markdown("### ✅ Answer")
         st.write(result["result"])
-
-        # # 🔎 Sources with score filtering
-        # st.markdown("### 🔎 Sources")
-        # sources = result.get("source_documents", [])
-        # threshold = 0.7
-        # filtered_sources = [
-        #     doc for doc in sources if doc.metadata.get("score", 0) >= threshold
-        # ]
-
-        # if filtered_sources:
-        #     for i, doc in enumerate(filtered_sources, 1):
-        #         src = doc.metadata.get("source") or doc.metadata.get("url") or "Unknown Source"
-        #         with st.expander(f"Source {i}: {src}"):
-        #             st.write(doc.page_content[:1500] + ("..." if len(doc.page_content) > 1500 else ""))
-        # else:
-        #     st.warning("No reliable sources found for this answer.")
