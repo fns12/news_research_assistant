@@ -1,20 +1,29 @@
 # 📊 News Research Assistant
 
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white&style=for-the-badge)
+![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white&style=for-the-badge)
+![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?logo=langchain&logoColor=white&style=for-the-badge)
+![FAISS](https://img.shields.io/badge/Vector%20DB-FAISS-0467DF?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
+
 An AI-powered research tool built with **Streamlit**, **LangChain**, and **FAISS** to help analysts quickly process news articles, financial reports, and research documents.
 
-Simply paste a **URL**, and the assistant will extract the content, build a searchable knowledge base, and answer your questions using advanced **retrieval-augmented generation (RAG)**.
-![Streanlit UI Screenshot](assets/streamlit_ui.png)
+Simply paste a **URL**, and the assistant will extract the content, build a searchable knowledge base, and answer your questions using **retrieval-augmented generation (RAG)**.
+
+🌐 **[Live Demo](https://news-research-assistant12.streamlit.app/)**
+
+![Streamlit UI Screenshot](assets/streamlit_ui.png)
 
 ---
 
 ## 🚀 Features
 
-* **URL Input** – Extracts text directly from online articles using LangChain’s *UnstructuredURLLoader*.
-* **Text Chunking** – Splits large documents into smaller sections for efficient retrieval.
-* **Vector Search** – Stores embeddings in **FAISS** for fast similarity search.
-* **Embeddings** – Uses HuggingFace model `all-MiniLM-L6-v2` for semantic vectorization.
-* **AI-Powered Q\&A** – Queries are matched with relevant chunks and answered using **Groq LLM API**.
-* **Simple Streamlit UI** – Easy-to-use web app.
+* **URL Input**: extracts text directly from online articles using LangChain’s *UnstructuredURLLoader*.
+* **Text Chunking**: splits large documents into smaller sections for efficient retrieval.
+* **Vector Search**: stores embeddings in **FAISS** for fast similarity search.
+* **Embeddings**: uses the HuggingFace model `all-MiniLM-L6-v2` for semantic vectorization.
+* **AI-Powered Q\&A**: matches queries with relevant chunks and answers them using the **Groq LLM API**.
+* **Simple Streamlit UI**: easy-to-use web app.
 
 ---
 
@@ -32,41 +41,26 @@ Simply paste a **URL**, and the assistant will extract the content, build a sear
 ## 📂 Project Structure
 
 ```
-📁 News Research Assistant/
-│── notebooks/
+news_research_assistant/
+├── notebooks/
 │   ├── 1_text_loaders_splitters.ipynb   # Extracting and chunking text from URLs
 │   ├── 2_faiss_tutorial.ipynb           # FAISS basics & similarity search
-│   ├── 3_retrieval.ipynb                # Retrieval pipeline
-│── app.py                              # Streamlit app entry point
-│── requirements.txt                     # Python dependencies
-│── README.md                            # Project documentation
-│── .env                                 # Stores GROQ_API_KEY (ignored in Git)
+│   └── 3_retrieval.ipynb                # Retrieval pipeline
+├── assets/                              # Screenshots
+├── app.py                               # Streamlit app entry point
+├── requirements.txt                     # Python dependencies
+└── .env                                 # Stores GROQ_API_KEY (not committed)
 ```
 
 ---
 
-# ⚙️ Installation & Running
-
-## 🔑 Setting up Groq API Key
-
-For this project, you need a **Groq API key**.
-
-1. Sign up at [Groq](https://console.groq.com/) and get your API key.
-2. Create a `.env` file in the root folder and add:
-
-```bash
-echo "GROQ_API_KEY=your_api_key_here" > .env
-```
-
----
-
-## 📦 Installation
+## ⚙️ Installation & Running
 
 1. **Clone the repository**
 
 ```bash
-git clone https://github.com/fns12/news-research-assistant.git
-cd news-research-assistant
+git clone https://github.com/fns12/news_research_assistant.git
+cd news_research_assistant
 ```
 
 2. **Create a virtual environment & activate it**
@@ -83,16 +77,22 @@ source venv/bin/activate # macOS/Linux
 pip install -r requirements.txt
 ```
 
-> ⚠️ **Note:** For deployment purposes we included `magic` in requirements.
-> If you are running locally, install `magic-bin` instead:
+> ⚠️ **Note:** `requirements.txt` includes `python-magic` for deployment.
+> On Windows, install `python-magic-bin` instead:
 >
 > ```bash
 > pip install python-magic-bin
 > ```
 
----
+4. **Set up your Groq API key**
 
-## 🚀 Run the Streamlit app
+Sign up at [Groq](https://console.groq.com/), get an API key, and create a `.env` file in the root folder:
+
+```bash
+echo "GROQ_API_KEY=your_api_key_here" > .env
+```
+
+5. **Run the Streamlit app**
 
 ```bash
 streamlit run app.py
@@ -100,13 +100,13 @@ streamlit run app.py
 
 ---
 
-## 🚀 Using the Live Demo
+## 🌐 Using the Live Demo
 
-You can try the deployed app here: **[Live Demo](https://news-research-assistant12.streamlit.app/)**
+Try the deployed app here: **[Live Demo](https://news-research-assistant12.streamlit.app/)**
 
-When running the demo, you need to provide your **GROQ API Key**:
+If you deploy your own copy on Streamlit Cloud, add your **Groq API key** as a secret:
 
-  1. Go to manage app,click the **three dots (⋮)** → **Settings** → **Secrets**.
+  1. Go to **Manage app** → click the **three dots (⋮)** → **Settings** → **Secrets**.
   2. Add your key in the following format:
 
      ```
@@ -130,7 +130,7 @@ When running the demo, you need to provide your **GROQ API Key**:
 
 ## 📜 License
 
-MIT License – feel free to use and modify this project.
+MIT License. Feel free to use and modify this project.
 
 ---
 
@@ -141,5 +141,3 @@ MIT License – feel free to use and modify this project.
 * [HuggingFace](https://huggingface.co)
 * [FAISS](https://github.com/facebookresearch/faiss)
 * [Groq](https://groq.com)
-
-
