@@ -1,3 +1,4 @@
+import logging
 import os
 from typing import List
 
@@ -5,11 +6,12 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from langchain_community.document_loaders import UnstructuredURLLoader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
-from langchain.chains import RetrievalQA
-from langchain.prompts import PromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import PromptTemplate
+from langchain_core.runnables import RunnablePassthrough
 from langchain_groq import ChatGroq
 
 
@@ -17,8 +19,9 @@ from langchain_groq import ChatGroq
 st.set_page_config(page_title="News Q&A (Groq + FAISS)", page_icon="🗞️", layout="wide")
 load_dotenv()  # loads GROQ_API_KEY from .env
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY") or st.secrets.get("GROQ_API_KEY", "")
-DEFAULT_MODEL = "llama-3.3-70b-versatile"  # Groq model
+# Streamlit Cloud also exposes root-level secrets as environment variables
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+DEFAULT_MODEL = "openai/gpt-oss-120b"  # Groq model
 TEMPERATURE = 0.0  # fixed since settings removed
 
 
@@ -52,7 +55,12 @@ def build_llm(api_key: str, model_name: str, temperature: float = 0.0):
         groq_api_key=api_key,
         model_name=model_name,
         temperature=temperature,
+        reasoning_effort="low",
+        max_retries=4,
     )
+
+def format_docs(docs):
+    return "\n\n".join(doc.page_content for doc in docs)
 
 def make_qa_chain(vs, llm):
     prompt_template = """
@@ -73,14 +81,12 @@ Answer (concise, factual):
         template=prompt_template.strip(),
     )
     retriever = vs.as_retriever(search_kwargs={"k": 8})
-    chain = RetrievalQA.from_chain_type(
-        llm=llm,
-        retriever=retriever,
-        return_source_documents=True,
-        chain_type_kwargs={"prompt": prompt},
-        verbose=False
+    return (
+        {"context": retriever | format_docs, "question": RunnablePassthrough()}
+        | prompt
+        | llm
+        | StrOutputParser()
     )
-    return chain
 
 
 # ------------------------ UI ------------------------
@@ -154,6 +160,8 @@ ask_clicked = st.button("💬 Ask")
 if ask_clicked:
     if not st.session_state.vectorstore:
         st.warning("Please build the index first.")
+    elif not query.strip():
+        st.warning("Please type a question.")
     else:
         with st.spinner("Querying Groq and retrieving relevant chunks..."):
             llm = build_llm(GROQ_API_KEY, DEFAULT_MODEL, TEMPERATURE)
@@ -163,7 +171,12 @@ if ask_clicked:
             st.session_state.qa = qa
 
             # Run query
-            result = qa.invoke(query)
+            try:
+                answer = qa.invoke(query)
+            except Exception:
+                logging.exception("Groq request failed")
+                st.error("The language model request failed. Please wait a minute and try again.")
+                st.stop()
 
         st.markdown("### ✅ Answer")
-        st.write(result["result"])
+        st.write(answer)

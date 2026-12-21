@@ -21,7 +21,7 @@ Simply paste a **URL**, and the assistant will extract the content, build a sear
 * **URL Input**: extracts text directly from online articles using LangChain’s *UnstructuredURLLoader*.
 * **Text Chunking**: splits large documents into smaller sections for efficient retrieval.
 * **Vector Search**: stores embeddings in **FAISS** for fast similarity search.
-* **Embeddings**: uses the HuggingFace model `all-MiniLM-L6-v2` for semantic vectorization.
+* **Embeddings**: uses the HuggingFace model `paraphrase-MiniLM-L3-v2` for semantic vectorization.
 * **AI-Powered Q\&A**: matches queries with relevant chunks and answers them using the **Groq LLM API**.
 * **Simple Streamlit UI**: easy-to-use web app.
 
@@ -32,8 +32,8 @@ Simply paste a **URL**, and the assistant will extract the content, build a sear
 * **Frontend/UI**: Streamlit
 * **LLM Orchestration**: LangChain
 * **Vector Database**: FAISS
-* **Embeddings**: HuggingFace (`all-MiniLM-L6-v2`)
-* **Language Model**: Groq API
+* **Embeddings**: HuggingFace (`paraphrase-MiniLM-L3-v2`)
+* **Language Model**: `openai/gpt-oss-120b` via the Groq API
 * **Text Extraction**: LangChain `UnstructuredURLLoader`
 
 ---
