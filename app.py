@@ -1,18 +1,20 @@
 import logging
 import os
+import re
 from typing import List
 
 import streamlit as st
 from dotenv import load_dotenv
 
-from langchain_community.document_loaders import UnstructuredURLLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
+from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import PromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_groq import ChatGroq
+from unstructured.partition.html import partition_html
 
 
 # ------------------------ CONFIG ------------------------
@@ -23,12 +25,33 @@ load_dotenv()  # loads GROQ_API_KEY from .env
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 DEFAULT_MODEL = "openai/gpt-oss-120b"  # Groq model
 TEMPERATURE = 0.0  # fixed since settings removed
+REQUEST_HEADERS = {
+    "User-Agent": "NewsResearchAssistant/1.0 (+https://github.com/fns12/news_research_assistant)"
+}
 
 
 # ------------------------ HELPERS ------------------------
 def load_urls(urls: List[str]):
-    loader = UnstructuredURLLoader(urls=urls)
-    return loader.load()
+    """Load each URL separately so that one bad link does not hide the reason."""
+    docs, failures = [], []
+    for url in urls:
+        try:
+            # Raises an error if the site refuses the request or the link is not a web page
+            elements = partition_html(url=url, headers=REQUEST_HEADERS)
+            text = "\n\n".join(str(el) for el in elements).strip()
+        except Exception as e:
+            logging.exception("Could not load %s", url)
+            status = re.search(r"provided URL: (\d{3})", str(e))
+            if status:
+                failures.append(f"{url}: the site refused the request (HTTP {status.group(1)})")
+            else:
+                failures.append(f"{url}: the page could not be read ({type(e).__name__})")
+            continue
+        if text:
+            docs.append(Document(page_content=text, metadata={"source": url}))
+        else:
+            failures.append(f"{url}: no article text found")
+    return docs, failures
 
 def split_docs(_docs, chunk_size=1200, chunk_overlap=300):
     splitter = RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
@@ -129,7 +152,10 @@ if build_clicked:
         st.warning("Please paste at least one URL.")
     else:
         with st.spinner("Loading URLs..."):
-            docs = load_urls(urls)
+            docs, failures = load_urls(urls)
+
+        for failure in failures:
+            st.warning(failure)
 
         if not docs:
             st.error("No text could be loaded from the given URLs.")
@@ -150,7 +176,7 @@ if build_clicked:
             st.session_state.vectorstore = vs
             st.session_state.qa = qa  
 
-            st.success(f"Indexed {len(chunks)} chunks from {len(urls)} URL(s).")
+            st.success(f"Indexed {len(chunks)} chunks from {len(docs)} URL(s).")
 
 # Q&A section
 st.subheader("2) Ask a question about the indexed articles")
