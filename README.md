@@ -18,7 +18,7 @@ Simply paste a **URL**, and the assistant will extract the content, build a sear
 
 ## 🚀 Features
 
-* **URL Input**: extracts text directly from online articles using LangChain’s *UnstructuredURLLoader*.
+* **URL Input**: extracts text directly from online articles using the *Unstructured* library.
 * **Text Chunking**: splits large documents into smaller sections for efficient retrieval.
 * **Vector Search**: stores embeddings in **FAISS** for fast similarity search.
 * **Embeddings**: uses the HuggingFace model `paraphrase-MiniLM-L3-v2` for semantic vectorization.
@@ -34,7 +34,7 @@ Simply paste a **URL**, and the assistant will extract the content, build a sear
 * **Vector Database**: FAISS
 * **Embeddings**: HuggingFace (`paraphrase-MiniLM-L3-v2`)
 * **Language Model**: `openai/gpt-oss-120b` via the Groq API
-* **Text Extraction**: LangChain `UnstructuredURLLoader`
+* **Text Extraction**: Unstructured (`partition_html`)
 
 ---
 
@@ -119,7 +119,7 @@ If you deploy your own copy on Streamlit Cloud, add your **Groq API key** as a s
 ## 📌 How It Works
 
 1. **URL Input** → User enters a news/article URL.
-2. **Text Extraction** → LangChain `UnstructuredURLLoader` extracts raw text.
+2. **Text Extraction** → Unstructured extracts raw text.
 3. **Chunking** → Text is split into smaller passages.
 4. **Embeddings** → Each chunk is converted into vectors with HuggingFace embeddings.
 5. **FAISS Indexing** → Chunks are stored in a FAISS vector database.
