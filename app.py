@@ -21,8 +21,17 @@ from unstructured.partition.html import partition_html
 st.set_page_config(page_title="News Q&A (Groq + FAISS)", page_icon="🗞️", layout="wide")
 load_dotenv()  # loads GROQ_API_KEY from .env
 
-# Streamlit Cloud also exposes root-level secrets as environment variables
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+def get_api_key():
+    """Read the key from the environment (.env) or from Streamlit secrets."""
+    key = os.getenv("GROQ_API_KEY")
+    if not key:
+        try:
+            key = st.secrets.get("GROQ_API_KEY", "")
+        except FileNotFoundError:  # no secrets file, as in a local run
+            key = ""
+    return key
+
+GROQ_API_KEY = get_api_key()
 DEFAULT_MODEL = "openai/gpt-oss-120b"  # Groq model
 TEMPERATURE = 0.0  # fixed since settings removed
 REQUEST_HEADERS = {
@@ -72,7 +81,7 @@ def make_vectorstore(_chunks):
 
 def build_llm(api_key: str, model_name: str, temperature: float = 0.0):
     if not api_key:
-        st.error("❌ GROQ_API_KEY missing. Please set it in `.env` file.")
+        st.error("❌ GROQ_API_KEY missing. Set it in a `.env` file, or in the app's Secrets on Streamlit Cloud.")
         st.stop()
     return ChatGroq(
         groq_api_key=api_key,
